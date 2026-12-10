@@ -1,6 +1,7 @@
 ---
 name: tailor-job-documents
-description: Create evidence-led, job-specific CVs and explicitly requested cover letters using separate private candidate sources, with editable Word or submission-ready PDF output and visual quality checks.
+version: 1.3.0
+description: Create evidence-led, job-specific CVs and tailored cover letters from separate private candidate sources, with editable Word or submission-ready PDF output plus recruiter-view, offline and visual quality checks. Use when asked to tailor, rebuild or rewrite a CV or cover letter for a named vacancy, or as the document stage of a job-search workflow. Not for writing a CV with no target vacancy, general career coaching, LinkedIn or profile rewriting, or submitting applications.
 ---
 
 # Tailor Job Documents
@@ -13,7 +14,15 @@ Resolve `jobs_root` from the caller, user's folder or current workspace. Read `p
 
 Required job input: employer, title, canonical URL/ID, complete ad, essential/desirable requirements, route, output directory and `output_mode` (`seek_pdf` or `manual_docx`). Caller may supply score/gaps, but recheck the evidence. If only a snippet is available, obtain the full advertisement before final tailoring. If sources are missing, report exactly what is missing and do not invent a complete candidate history.
 
+Caller may also supply an effort tier. Standard covers scores of 75 and above; gap-reviewed covers 65-74 after a written case for pursuing the role; minimum viable covers a below-threshold role chosen only to meet a daily application floor. Tiers change how much polish and how many alternate framings you produce, never the truthfulness, the evidence standard or the checks. A minimum viable pack is still a complete, defensible CV for that employer, not a truncated or unverified one.
+
 Use the current profile source as baseline and configured benchmark documents for writing/layout quality. Read original experience/project sources relevant to the role. A benchmark may contain stronger unsupported claims; it is not permission to reproduce them. Current explicit user facts override stale documents. Keep formal titles, internships, employment dates and qualification status truthful; preserve promotions where relevant. Never transplant a previous candidate's content.
+
+## Reuse an Existing Pack
+
+Before drafting, check whether a previous pack already covers this job. Reuse it when the advertisement text and every private input match the pack's recorded hashes exactly; otherwise rebuild. Do not rebuild for variety, a new filename or a different run date.
+
+On reuse, rerun the checker against the current manifest, rebind the review to the current hashes, confirm the returned files and hashes, and note the reuse in the manifest and the internal review. Reused files carry the same readiness meaning as new ones: document readiness only, never submission approval. When one run produces several packs, keep filenames distinct by employer and role and tell the caller how many new saved documents the batch adds, so it can manage account limits before uploading.
 
 ## Build the Case Before Drafting
 
@@ -30,15 +39,20 @@ Choose the most persuasive truthful career narrative for this employer. Prioriti
 - Change the evidence selection and emphasis, not merely the employer name and keywords. Use the evidence map to explain internally which verified work answers this role's principal needs; omit weak filler rather than manufacture a connection.
 - Use natural professional language and terminology the candidate can defend in an interview. Match the configured benchmark's depth and presentation, not its unsupported wording.
 - Preserve official job titles. Do not add labels such as '(Data Focus)', 'Tailored CV for ...', fit scores, match labels, internal rationale, drafting notes or prompts in final documents.
+- Explain employers the reader will not recognise. One plain factual line directly beneath the role line: what the organisation is, who it serves and its scale, built only from private-source wording. Foreign companies, industry bodies and non-local firms are the usual cases; a bare company name tells a local reader nothing. Never borrow impressive-looking figures (member counts, market coverage, revenue) that no source confirms.
 - Use contact details from the current private profile. Do not include a full street address, sensitive declarations, work-rights documents, identity numbers or references' private details unless specifically required and authorised.
 - Avoid decorative layouts that compromise scanning or text extraction: restrained typography, clear hierarchy, consistent dates, readable margins and bullets. No text boxes for essential experience, awkward orphan headings, cramped type or padding to fill pages.
 - Use meaningful action, context and supported contribution, not compulsory numbers or stronger ownership verbs. Retain "assisted" or "contributed" when that is the true scope. Record missing metrics as questions in private working notes; never estimate achievements from plausibility.
 
 ## Cover Letter / Introduction
 
-Create only when the advertisement or actual application explicitly requests one, or the user separately requests it. An optional generic upload slot is insufficient. Record the requirement that triggered creation.
+Create one when the advertisement or actual application explicitly requests it, when the user asks for one, or when the configured document preference makes a letter standard for every pack. An optional generic upload slot on its own is not a request, but a standing preference covers every pack that lacks one. Record the basis that triggered creation — employer request, individual request, or configured standing instruction — and never present a standing instruction as an employer requirement.
 
-Normally one page: clear reason for this employer/role, two or three specific source-backed connections, a candid transferable-skills bridge where necessary, and a concise close. Make the positive case confidently without internal phrases such as 'without claiming' or a catalogue of missing skills; answer an explicitly requested gap honestly. Do not repeat the CV, claim unprovided motivation, invent an addressee, or use generic praise. Answer any requested points/word limit. Use standing availability/salary only if asked. Label file contents professionally, not as a tailoring exercise.
+A cover letter is a teaser, not a short CV. Normally one page and four movements: why this employer and this role, two or three specific source-backed connections, a short personal paragraph, then a concise close. The personal paragraph — one to three sentences on what the candidate is actually like and what they do outside work — is usually what makes the letter human, and it is the part candidates leave out. See [Writing and Layout Review](references/writing-and-layout.md) for how to choose, place and cut it.
+
+Personal details are claims like any other. Use only what the candidate has stated directly and what is recorded privately with its date; never invent hobbies, family circumstances, community or cultural roles, volunteering, health, faith or travel. If no personal facts are recorded, write the letter without that paragraph and ask the candidate for one or two rather than filling the space with generic enthusiasm. Leave out anything that would invite assumptions about availability, health or age.
+
+Make the positive case confidently without internal phrases such as 'without claiming' or a catalogue of missing skills; answer an explicitly requested gap honestly. Do not repeat the CV, claim motivation the candidate has not expressed, invent an addressee, or use generic praise. Answer any requested points/word limit. Use standing availability/salary only if asked. Label file contents professionally, not as a tailoring exercise.
 
 ## Produce, Render, Inspect
 
@@ -48,9 +62,18 @@ Use available document/PDF skills and bundled dependencies for generation and re
 - `manual_docx`: deliver editable DOCX CV and, only if requested, DOCX supporting document. Render DOCX to PDF/page images for QA; the deliverable remains editable Word.
 - If the route changes to manual/blocked, ensure DOCX exists and point the manual list to it.
 - Name files with candidate, employer and role from runtime data. Save all outputs beneath the requested run directory; never overwrite old source CVs.
-- Render and visually inspect **every page of every final document**. Check page count, clipping, overlap, whitespace, line breaks, headings, typography, contact details and pagination. Inspect new renders after edits. Verify PDF text is extractable and no internal labels, placeholders or unsupported claims remain. Text extraction alone is not visual QA.
+- Derive the delivered PDF from the same DOCX you are delivering, then confirm both have the same page count and text. A render produced by a different layout engine, an older export or a QA preview is not the Word layout; if conversion is unavailable, report the gap instead of delivering a look-alike PDF.
+- Render and visually inspect **every page of every final document**. Check page count, clipping, overlap, whitespace, line breaks, headings, typography, contact details and pagination. Inspect new renders after edits. Verify PDF text is extractable and no internal labels, placeholders or unsupported claims remain. Text extraction alone is not visual QA. Re-measure page fill after adding or removing any line: a single new paragraph can push a whole role block to the next page and leave the previous page mostly empty.
 - Save a brief internal editorial review with the evidence map: strongest role-specific proof, unsupported requirements left out, removed repetition, and concrete layout/read-order observations. Do not label this an employer ATS score or promise screening success.
 - If rendering/inspection cannot be completed, mark the documents draft/QA-blocked and do not call them submission-ready. Do not silently substitute an unverified PDF or screenshot-only CV.
+
+## Recruiter Screen
+
+Run the recruiter-view pass from [Writing and Layout Review](references/writing-and-layout.md) on the finished files, never on an outline, and record the result in `recruiter_review`. Model three readers in sequence: a recruiter who gives the first page a few seconds to answer role fit, location and recency; a parser that reads extracted text with no visual layout; a hiring manager asking what this person actually did that answers the ad.
+
+Rank each finding P0, P1 or P2. P0 means the pack cannot go out as it stands (unrecognisable employer, no dated role, missing contact route, a claim the sources do not carry). P1 materially weakens the case (no evidenced outcome in the roles that carry the story, keyword gaps on the ad's explicit essentials, an unexplained timeline break). P2 is polish. Fix every P0 and P1, or record why it deliberately stays. Any open P0, or a P1 left unfixed without a stated reason, keeps the pack out of ready.
+
+This is structured judgment, not a hiring probability, ATS score or prediction of employer behaviour; never present it as one. Where the workspace supplies its own gate script, run that and record its verdict and counts instead of hand-scoring.
 
 ## Additional Document Checks
 
@@ -66,19 +89,36 @@ Save a per-job manifest and return it to `seek-job-search` (or the user):
 {
   "job_url": "https://nz.seek.com/job/12345678",
   "status": "ready",
+  "effort_tier": "standard",
+  "reused": false,
   "output_mode": "manual_docx",
   "cv_docx": "relative filename.docx",
   "cv_pdf": null,
-  "cover_requested": false,
-  "cover_requirement": null,
-  "cover_docx": null,
-  "cover_pdf": null,
+  "cover_requested": true,
+  "cover_requirement": "Configured standing instruction: a cover letter for every pack",
+  "cover_docx": "relative filename.docx",
+  "cover_pdf": "relative filename.pdf",
   "evidence_map": "relative evidence-map filename.md",
   "source_refs": [],
   "document_checks": {"report": "job.document-checks.json", "checker_version": "1.0.0"},
+  "recruiter_review": {"verdict": "pass", "p0": 0, "p1": 0, "p2": 2, "jd_coverage": 0.64, "checked_on": "ISO_DATE"},
   "qa": {"rendered": true, "all_pages_visually_checked": true, "issues": []},
   "unresolved_claims": []
 }
 ```
 
-Use `draft` or `blocked` when required checks fail. Only `ready` files with a current passing document-check report may be uploaded by the calling skill. Ready means document readiness only, not employer disclosure or submission authorisation. If an already-uploaded document changes, return its new version and hashes so the caller replaces and verifies the attachment before submitting; do not assume SEEK has the revision. Scores and evidence maps stay in internal records, never in the candidate-facing CV. Update the private evidence store only from explicit user facts or newly verified source facts, with provenance; a generated CV is not independent evidence for future claims.
+Use `draft` or `blocked` when required checks fail. `recruiter_review.verdict` is `pass`, `fix_first` or `block`; only `pass` may accompany `status: ready`. Only `ready` files with a current passing document-check report may be uploaded by the calling skill. Ready means document readiness only, not employer disclosure or submission authorisation. If an already-uploaded document changes, return its new version and hashes so the caller replaces and verifies the attachment before submitting; do not assume SEEK has the revision. Scores and evidence maps stay in internal records, never in the candidate-facing CV. Update the private evidence store only from explicit user facts or newly verified source facts, with provenance; a generated CV is not independent evidence for future claims.
+
+## Workflow Examples
+
+### Example 1 — New pack for a role the candidate clearly fits
+
+**Request:** "Tailor my CV for this intelligence analyst vacancy, Word only."
+**Path:** read private profile, evidence bank, source index and document preferences → confirm the ad is complete and note `output_mode: manual_docx` → build the requirement-to-evidence map → choose the narrative and write the CV → write the one-page letter, recording the configured standing instruction as its basis when the ad did not ask for one → build both DOCX files, export each PDF from its own DOCX, render and inspect every page of both → recruiter screen → offline checker → rebind review to the delivered hashes → manifest `ready`.
+**Output:** DOCX plus PDF for the CV and the letter, evidence map, checker report, `recruiter_review` with its counts, manifest with `cover_requested: true` and a basis that does not misrepresent the employer.
+
+### Example 2 — Rebuild after a late correction
+
+**Request:** "The recruiter-style feedback says my old employer names mean nothing locally — fix that and recheck."
+**Path:** confirm which claims the new text needs and whether a private source already supports them (do not invent scale figures) → add one explainer line per unfamiliar employer, beneath the role line → rebuild DOCX, re-export PDF, re-inspect pages and re-measure fill → run the checker: `review_attestation` and `source_review_stale` block until the review is rebound → recompute hashes of the delivered DOCX/PDF/evidence map, re-review the changed pages and claims, rebind → rerun to `checks_passed` → recruiter screen `pass` → `ready`.
+**Output:** new file versions with their hashes, so the caller replaces any earlier attachment instead of assuming the old upload still matches.

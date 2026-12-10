@@ -6,7 +6,7 @@ Use after drafting/rendering and again immediately before a future upload. This 
 
 All candidate-specific values stay under `JOBS_ROOT/private`, not in the skill or its tests:
 
-- `candidate-profile.json`: current identity, employment, qualifications and certifications. Existing explicit corrections remain authoritative.
+- `candidate-profile.json`: current identity, employment, qualifications and certifications. Existing explicit corrections remain authoritative. It may also carry a `personal` array for cover-letter material — `id`, `text`, `basis` (the candidate's own wording or the date they said it) and `date` — holding only facts the candidate stated: no inferred hobbies, family circumstances, community roles, health, faith or travel. Because the checker hashes this file, adding entries makes pending packs stale: record the change and follow Changed Private Inputs instead of silently rebinding.
 - `source-index.json`: source IDs and root-relative paths. Include explicit-answer sources if used; do not feed entire screening files to the checker.
 - `verified-document-facts.json`: `schema_version: 1`, `facts` array. Each item has `id`, `status: verified_positive`, `text`, and `refs: [{source_id, locator}]`. Manually verify each statement against its source and preserve context. Include positive evidence only: no unknowns, warnings, job requirements or benchmark-only claims. Do not automatically copy the evidence bank into this file.
 - `document-quality.json`: `schema_version: 1`; `required_fields` with `id` and a `path` array into the profile; optional `aliases` bound to the exact `profile_value`; `employment_checks` with profile `index` and optional title `aliases` bound to `profile_title`; `tool_aliases` with `from`, `to`, `fact_id`; `forbidden_phrases`; and `review_patterns` with `id`, `pattern`, `reason`. No blanket allowlists. Regex patterns raise review findings, not new facts.
@@ -15,9 +15,9 @@ For a new candidate, populate these from verified private sources. Missing/empty
 
 ## Document Manifest Additions
 
-Retain the existing manifest fields. Editable DOCX source is required for both output modes. Each document needs a PDF: the submission PDF for `seek_pdf`, or `qa.rendered_pdfs.cv` / `.cover` for manual Word output. Paths resolve relative to the manifest and must stay inside `JOBS_ROOT`; keep QA renders within the run folder. A cover letter still requires an explicit request.
+Retain the existing manifest fields. Editable DOCX source is required for both output modes. Each document needs a PDF: the submission PDF for `seek_pdf`, or `qa.rendered_pdfs.cv` / `.cover` for manual Word output. Paths resolve relative to the manifest and must stay inside `JOBS_ROOT`; keep QA renders within the run folder. A cover letter needs a recorded basis in `cover_requirement`: either the employer asked for one, or a configured standing preference makes it standard. `cover_requested: true` with an empty or invented basis is a blocking finding — do not manufacture an employer requirement to satisfy the check. Where SEEK is the route, a produced letter also needs a placement record: attached to the application, pasted into the written box, or produced but not uploaded. A letter attached to one SEEK application does not enter the saved-resume list, so producing one for every pack adds no saved-document pressure at the cap.
 
-The exact employment check expects an employer paragraph followed by a role line in the form `Formal title | Location | Mon YYYY - Mon YYYY`. Verified title abbreviations belong in private configuration. This matches the current CV layout; do not silently disable the check for a different layout.
+The exact employment check expects an employer paragraph followed by a role line in the form `Formal title | Location | Mon YYYY - Mon YYYY`. Verified title abbreviations belong in private configuration. This matches the current CV layout; do not silently disable the check for a different layout. Any paragraph inserted between the employer name and the role line — an employer explainer, a location line, a divider — reads as a malformed or missing employment block, so place added context after the role line rather than above it.
 
 Add `document_review` to the manifest after actually reviewing the evidence and every rendered page:
 
@@ -60,11 +60,25 @@ Findings with severity `block` cannot be waived. Fix their cause and rerun. A `r
 {"decision": "verified", "reason": "Specific explanation grounded in the actual evidence", "source_refs": ["source_id"]}
 ```
 
+Every `source_refs` entry must be an ID declared in `source-index.json` whose path is one of the inputs the current report hashed. An unindexed file, a directory name, a benchmark or a path that changed since the report makes the whole resolution invalid: the finding silently returns as unresolved and the report stays `review_required`. The fix is to reference an indexed source that genuinely supports the claim, not to add a plausible-looking ID, and not to copy the evidence bank into the index wholesale. When a genuine source is missing, add it to the index with its purpose first, then rerun so its hash is recorded.
+
 Use `visual_inspection` only for layout/footer text, never to establish experience. These resolutions are bound to reviewed document and source hashes. Do not automatically dismiss unknown tools, quantities or language-coverage warnings. PDF-only text must be inspected too; it may be a normal footer or an unintended claim. All warnings stay visible in the report, even when resolved.
 
 The helper does not change the manifest to ready. Set it ready only after a successful check and all existing job-specific requirements. Add `document_checks: {"report": "job.document-checks.json", "checker_version": "1.0.0"}` to the manifest. Rerun after this manifest edit and before upload. The calling skill checks current report status and hashes; a saved ready label alone is insufficient.
 
 Historical submissions are not retroactively rewritten or resubmitted. An older pending pack without review metadata needs fresh checks before any future upload. There is no new authority to apply, change a reservation, or answer a screening question.
+
+## Rebind After Every Rebuild
+
+The review is bound to the exact bytes of the Word file, the PDF and the evidence map. Editing one line invalidates all three attestations at once, and the checker reports `review_attestation` and `evidence_review_stale` until they are rebound. Sequence it deliberately:
+
+1. Finish the document, then export the PDF from that same DOCX and inspect the pages.
+2. Recompute the hashes of the files that will actually be delivered — not a QA render in a working folder, not an earlier build with the same name.
+3. Re-review the changed paragraphs against their sources; a hash update is not a review.
+4. Reconsider earlier finding resolutions instead of carrying them forward: a resolution written for the old wording may no longer describe the file.
+5. Rerun the checker against the current manifest and read the new report, including any previously resolved findings that reappeared.
+
+When the review is stored in a script or helper, make it compute the hashes from the delivered paths so a later rebuild cannot leave a stale attestation behind. Never rebind in bulk across unrelated packs, and never rebind to make a failing report pass.
 
 ## Changed Private Inputs
 
